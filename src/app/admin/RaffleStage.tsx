@@ -50,16 +50,6 @@ function CountUp({ value, ms = BOARD_MOVE }: { value: number; ms?: number }) {
   return <>{shown}</>;
 }
 
-function TicketIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 40" className={className} aria-hidden>
-      <path d="M4 4h56v10a6 6 0 0 0 0 12v10H4V26a6 6 0 0 0 0-12z" fill="#3d8be0" stroke="#1d5fa8" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M44 6v28" stroke="#cfe3fa" strokeWidth="2" strokeDasharray="3 3" />
-      <text x="27" y="24.5" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#fff" fontFamily="Arial">TICKET</text>
-    </svg>
-  );
-}
-
 const wait = (ms: number, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
   if (signal.aborted) return reject(new Error("cancelled"));
   const t = setTimeout(resolve, ms);
@@ -120,8 +110,6 @@ export default function RaffleStage({ players, tickets, prizes, draws, serverDra
 
   const totalTickets = Object.values(tickets).reduce((a, b) => a + b, 0);
   const ticketsLeft = totalTickets - shown;
-  const totalCandy = prizes.reduce((a, b) => a + b, 0);
-  const candyGiven = draws.filter((d) => d.draw_no <= shown).reduce((a, d) => a + d.candy, 0);
   const nextNo = (current?.draw_no ?? shown + 1);
   const finished = shown >= prizes.length && !busy;
   const isFinal = nextNo === prizes.length;
@@ -218,7 +206,6 @@ export default function RaffleStage({ players, tickets, prizes, draws, serverDra
   const winner = current ? byId[current.player_id] : null;
   const perCol = Math.ceil(board.length / 2);       // two columns, so rows can be big
   const ticketView = phase === "intro" || phase === "spin" || phase === "reveal";
-  const lastWinner = highlight ? byId[highlight.player_id] : null;
 
   return (
     <section className="rf-wrap" aria-label="Raffle animation">
@@ -240,18 +227,7 @@ export default function RaffleStage({ players, tickets, prizes, draws, serverDra
           {/* ---------- Board view ---------- */}
           <div className={`rf-view rf-board-view${ticketView ? " away" : ""}`} aria-hidden={ticketView}>
             <div className="rf-topbar">
-              <div className="rf-top-draw">
-                {finished ? "Raffle complete" : <>Draw {Math.min(shown + 1, prizes.length)}<span>/{prizes.length}</span></>}
-              </div>
-              <div className="rf-top-stat">
-                <TicketIcon className="rf-top-icon" />
-                <span className="rf-top-num"><CountUp value={ticketsLeft} ms={600} /></span>
-                <span className="rf-top-label">tickets<br />left</span>
-              </div>
-              <div className={`rf-top-prize${isFinal && !finished ? " jackpot" : ""}`}>
-                {finished ? <>{candyGiven} candy won</> : <>{isFinal ? "Final: " : "Next: "}{prizeNow}</>}
-                <Image src="/assets/lootbox-mania-logo.png" alt="" width={96} height={96} className="rf-top-candy" />
-              </div>
+              <p className="rf-top-draw">{finished ? "Raffle complete!" : <>Draw {Math.min(shown + 1, prizes.length)} <span>of {prizes.length}</span></>}</p>
             </div>
             <div className="rf-rows">
               {board.map((r) => {
@@ -264,21 +240,19 @@ export default function RaffleStage({ players, tickets, prizes, draws, serverDra
                     <span className="rf-av"><Avatar src={r.p.discord_avatar_url} name={displayName(r.p)} size={128} /></span>
                     <span className="rf-name">{displayName(r.p)}</span>
                     {r.tickets > 0 && (
-                      <span className={`rf-tix${r.ticketsLeft === 0 ? " empty" : ""}`}><TicketIcon className="rf-tix-icon" />{r.ticketsLeft}</span>
+                      <span className={`rf-tix${r.ticketsLeft === 0 ? " empty" : ""}`}>
+                        <Image src="/assets/ticket.png" alt="tickets" width={128} height={128} className="rf-tix-icon" />{r.ticketsLeft}
+                      </span>
                     )}
                     <span className="rf-candy">
                       {hot && <span className="rf-plus">+{highlight!.candy}</span>}
                       <CountUp value={r.candy} />
+                      <Image src="/assets/lootbox-mania-logo.png" alt="candy" width={96} height={96} className="rf-candy-icon" />
                     </span>
                   </div>
                 );
               })}
             </div>
-            {lastWinner && highlight && (
-              <p className="rf-last" key={highlight.draw_no}>
-                Draw {highlight.draw_no}: <strong>{displayName(lastWinner)}</strong> +{highlight.candy}
-              </p>
-            )}
           </div>
 
           {/* ---------- Ticket view (whole screen while drawing) ---------- */}
@@ -296,7 +270,7 @@ export default function RaffleStage({ players, tickets, prizes, draws, serverDra
                   ) : phase === "spin" ? (
                     <span className="rf-spin-name">{ticketName}</span>
                   ) : (
-                    <span className="rf-ticket-idle">🎟️</span>
+                    <Image src="/assets/ticket.png" alt="" width={256} height={256} className="rf-ticket-idle" />
                   )}
                 </div>
               </div>
