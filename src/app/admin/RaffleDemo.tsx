@@ -4,16 +4,15 @@
 //
 //  1. Twenty tickets get drawn.
 //  2. Every time your name is called, you win 20 candy.
-//  3. That ticket is discarded...
-//  4. ...but your other tickets stay in the drum.
-//  5. So you can win more than once.
-//  6. The 20th and final ticket wins 100 candy.
+//  3. That ticket is discarded, but your other tickets stay in the drum.
+//  4. So you can win more than once.
+//  5. The 20th and final ticket wins 100 candy.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 
 const CHEF = { name: "Chef", pfp: "/assets/chefpfp.jpeg" };
-const STEPS = ["Title", "20 tickets", "+20 per win", "Ticket out", "Rest stay in", "Win again", "Final: 100"];
+const STEPS = ["Title", "20 tickets", "+20 per win", "Ticket out, rest stay in", "Win again", "Final: 100"];
 
 /** Projector screen inside raffle-projector.png, in % of the picture. */
 const SCREEN = { left: 24.25, top: 24.57, width: 49.7, height: 47.44 };
@@ -41,6 +40,12 @@ function Chef({ size = "md" }: { size?: "md" | "lg" }) {
     </span>
   );
 }
+
+/** Tickets in the drum (centre x/y in cqw of the scene). Chef owns three; one gets drawn. */
+const POOL = [
+  { x: 9, y: 12.5 }, { x: 21, y: 12.5, chef: true, leaves: true }, { x: 33, y: 12.5 }, { x: 45, y: 12.5, chef: true },
+  { x: 9, y: 22.5, chef: true }, { x: 21, y: 22.5 }, { x: 33, y: 22.5 }, { x: 45, y: 22.5 },
+] as { x: number; y: number; chef?: boolean; leaves?: boolean }[];
 
 function Beat({ step }: { step: number }) {
   switch (step) {
@@ -73,28 +78,23 @@ function Beat({ step }: { step: number }) {
         </div>
       );
     case 3:
+      // One scene: Chef's drawn ticket leaves the drum and is crossed out;
+      // his other two tickets stay in and light up.
       return (
         <div className="dm-beat">
-          <p className="dm-head dm-pop">That ticket is out</p>
-          <div className="dm-row">
-            <Ticket chef className="dm-ticket-lg dm-toss" />
-            <span className="dm-bin dm-pop" style={d(200)}>discarded</span>
+          <p className="dm-head dm-pop">Only the drawn ticket leaves</p>
+          <div className="dm-pool dm-pop" style={d(100)}>
+            <div className="dm-drum2"><span className="dm-label">drum</span></div>
+            <div className="dm-bin2"><span className="dm-label">out</span></div>
+            {POOL.map((t, i) => (
+              <Ticket key={i} chef={t.chef} style={{ left: `${t.x}cqw`, top: `${t.y}cqw` } as CSSProperties}
+                className={`dm-pt${t.leaves ? " leaves" : t.chef ? " stays" : ""}`} />
+            ))}
           </div>
+          <p className="dm-note dm-late"><Image src={CHEF.pfp} alt="" width={96} height={96} className="dm-chef-pfp" /> Chef&apos;s other 2 tickets stay in</p>
         </div>
       );
     case 4:
-      return (
-        <div className="dm-beat">
-          <p className="dm-head dm-pop">Your other tickets stay in</p>
-          <div className="dm-drum dm-pop" style={d(150)}>
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-              <Ticket key={i} chef={i === 2 || i === 5} className={`dm-in-drum${i === 2 || i === 5 ? " mine" : ""}`} style={{ ...d(400 + i * 60), "--i": i } as CSSProperties} />
-            ))}
-          </div>
-          <p className="dm-note dm-pop" style={d(1100)}><Chef /> still has 2 tickets in the drum</p>
-        </div>
-      );
-    case 5:
       return (
         <div className="dm-beat">
           <p className="dm-head dm-pop">You can win more than once</p>

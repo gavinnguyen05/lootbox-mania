@@ -761,7 +761,7 @@
 .dm-pop { opacity: 0; animation: dm-pop .45s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: var(--d, 0ms); }
 @keyframes dm-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 
-.dm-head { font-size: 7.4cqw; font-weight: 700; line-height: 1.1; }
+.dm-head { white-space: nowrap; font-size: 6.4cqw; font-weight: 700; line-height: 1.1; }
 .dm-num { color: #d9620f; font-size: 9cqw; }
 .dm-big { font-size: 9cqw; font-weight: 700; line-height: 1; }
 .dm-title { gap: 2cqw; }
@@ -781,19 +781,9 @@
 .dm-candy { width: 8cqw; height: 8cqw; }
 .dm-candy-lg { width: 15cqw; height: 15cqw; }
 
-/* The drawn ticket gets crossed out and tossed toward the discard pile. */
-.dm-toss { animation: dm-toss 1.6s ease-in .5s forwards; }
-.dm-toss::after { content: ""; position: absolute; left: -4%; right: -4%; top: 50%; height: 1cqw; background: #c42b1c; border-radius: 1cqw; transform: rotate(-12deg) scaleX(0); transform-origin: left; animation: dm-strike .35s ease-out .3s forwards; }
 @keyframes dm-strike { to { transform: rotate(-12deg) scaleX(1); } }
-@keyframes dm-toss { 0% { transform: none; } 55% { transform: translateX(18cqw) translateY(-6cqw) rotate(20deg) scale(.6); } 100% { transform: translateX(25cqw) translateY(-1.5cqw) rotate(28deg) scale(.5); } }
-.dm-bin { align-self: flex-end; min-width: 22cqw; padding: 10cqw 2cqw 1.4cqw; border: .5cqw solid #6e6250; border-top: 0; border-radius: 0 0 2cqw 2cqw; font-size: 4cqw; color: #6e6250; }
 
-.dm-drum { position: relative; width: 66cqw; height: 22cqw; border: .6cqw solid #2b2118; border-radius: 11cqw; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2cqw 3cqw; padding: 2cqw 6cqw; }
-.dm-in-drum { width: 9cqw; opacity: 0; animation: dm-pop .45s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: var(--d); }
-.dm-in-drum:nth-child(odd) { rotate: -9deg; }
-.dm-in-drum:nth-child(3n) { rotate: 12deg; }
-.dm-in-drum.mine { width: 11cqw; }
-.dm-note { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: 5cqw; }
+.dm-note { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: 5cqw; font-weight: 700; white-space: nowrap; }
 
 .dm-chef { display: inline-flex; align-items: center; gap: 1.2cqw; font-weight: 700; }
 .dm-chef-pfp { width: 6cqw; height: 6cqw; border-radius: 50%; object-fit: cover; }
@@ -802,3 +792,24 @@
 
 .dm-final { display: inline-flex; align-items: center; gap: 2.4cqw; font-size: 22cqw; font-weight: 700; line-height: 1; color: #c48a0e; }
 .dm-final-tag { font-size: 5cqw; font-weight: 700; color: #c42b1c; border-bottom: .5cqw solid #c42b1c; }
+
+/* Step 3: drawn ticket leaves the drum, the rest stay in. Scene is 82cqw x 36cqw. */
+.dm-pool { position: relative; width: 82cqw; height: 29cqw; flex: none; margin-bottom: 3cqw; }
+.dm-drum2 { position: absolute; left: 0; top: 6cqw; width: 54cqw; height: 23cqw; border: .6cqw solid #2b2118; border-radius: 11.5cqw; }
+.dm-bin2 { position: absolute; left: 63cqw; top: 11cqw; width: 19cqw; height: 18cqw; border: .5cqw solid #6e6250; border-top: 0; border-radius: 0 0 2cqw 2cqw; }
+.dm-label { position: absolute; left: 0; right: 0; bottom: -4.4cqw; text-align: center; font-size: 3.2cqw; color: #6e6250; }
+.dm-pt { position: absolute; width: 9cqw; translate: -50% -50%; }
+.dm-beat:has(.dm-pool) { gap: 2cqw; padding: 2cqw 4cqw; }
+.dm-pt:nth-child(odd) { rotate: -8deg; }
+.dm-pt.leaves { z-index: 2; animation: dm-leave 3s cubic-bezier(.45, .05, .3, 1) .7s forwards; }
+.dm-pt.leaves::after { content: ""; position: absolute; left: -6%; right: -6%; top: 50%; height: .8cqw; background: #c42b1c; border-radius: 1cqw; transform: rotate(-14deg) scaleX(0); transform-origin: left; animation: dm-strike .3s ease-out 1.7s forwards; }
+@keyframes dm-leave {
+  0%   { transform: none; }
+  22%  { transform: translate(0, -9cqw) scale(1.6); }   /* pulled out of the drum */
+  50%  { transform: translate(0, -9cqw) scale(1.6); }   /* crossed out */
+  85%  { transform: translate(52cqw, 2cqw) scale(1.05) rotate(14deg); }
+  100% { transform: translate(52cqw, 8cqw) scale(1) rotate(18deg); }   /* in the "out" pile */
+}
+.dm-pt.stays { animation: dm-stay .6s cubic-bezier(.2, 1.6, .4, 1) 3.9s both; }
+@keyframes dm-stay { from { transform: none; filter: none; } to { transform: scale(1.25); filter: drop-shadow(0 0 .6cqw #e2711d) drop-shadow(0 0 .6cqw #e2711d); } }
+.dm-late { opacity: 0; animation: dm-pop .45s cubic-bezier(.2, 1.4, .4, 1) 4.1s forwards; }
