@@ -11,7 +11,8 @@ import { displayName } from "@/lib/names";
 import { CANDY_EMOJI, leaderboardText } from "@/lib/candy";
 import Avatar from "@/components/Avatar";
 import RaffleStage from "./RaffleStage";
-import { raffleDraw, raffleReset, raffleSetTickets, raffleUndo, type ActionResult } from "./actions";
+import { raffleDraw, raffleReset, raffleResetProgress, raffleSetTickets, raffleUndo, type ActionResult } from "./actions";
+import RaffleDemo from "./RaffleDemo";
 
 const TICKET_EMOJI = "🎟️";
 
@@ -114,6 +115,8 @@ export default function RaffleTab({ players, raffle, setFlash }: {
     if (!confirm(`Undo draw ${last.draw_no}? ${who} loses ${last.candy} candy and the ticket goes back in the pool.`)) return;
     run(() => raffleUndo(), () => setLocal([]));
   };
+  const resetProgress = () => confirm(`Reset the raffle? All ${draws.length} draw${draws.length === 1 ? "" : "s"} get undone: winners lose that candy and every ticket goes back in the pool. Tickets stay entered.`) &&
+    run(() => raffleResetProgress(), () => setLocal([]));
   const reset = () => confirm("Start a new raffle? Candy already won stays won. You'll enter tickets again.") &&
     run(() => raffleReset(), () => setLocal([]));
 
@@ -157,6 +160,7 @@ export default function RaffleTab({ players, raffle, setFlash }: {
         </div>
         <div className="isl-top-actions">
           <button className="btn btn-danger" disabled={busy || stageBusy || draws.length === 0} onClick={undo}>Undo last draw</button>
+          <button className="btn btn-danger" disabled={busy || stageBusy || draws.length === 0} onClick={resetProgress}>Reset raffle</button>
           <button className="btn" disabled={busy || stageBusy || (draws.length === 0 && savedTotal === 0)} onClick={reset}>New raffle</button>
         </div>
       </div>
@@ -200,6 +204,8 @@ export default function RaffleTab({ players, raffle, setFlash }: {
         <RaffleStage players={players} tickets={raffle.tickets} prizes={raffle.prizes} draws={draws}
           serverDrawNos={serverDrawNos} onDraw={onDraw} onPhase={setStageBusy} />
       )}
+
+      <RaffleDemo />
 
       {draws.length > 0 && (
         <section className="panel rf-results" aria-labelledby="rf-results-h">

@@ -414,6 +414,21 @@ export async function raffleUndo(): Promise<RaffleActionResult> {
   }
 }
 
+/** Undo every draw of this raffle (tickets stay). All or nothing. */
+export async function raffleResetProgress(): Promise<RaffleActionResult> {
+  try {
+    await requireAdmin();
+    const r = await rpc<{ draws: number; candy: number }>("raffle_reset_progress", {});
+    refreshPages();
+    return { ok: true, notice: r.draws ? `Reset: undid ${r.draws} draw${r.draws === 1 ? "" : "s"} (${r.candy} candy taken back). Tickets are all back in the pool.` : "Nothing to reset.", leaderboard: await freshLeaderboard() };
+  } catch (e) {
+    if (e instanceof Error && e.message.includes("LATER_CANDY_CHANGES")) {
+      return { ok: false, error: "A winner's candy changed after their draw, so the raffle can't be reset. Nothing was changed. Fix totals with Edit instead." };
+    }
+    return fail(e);
+  }
+}
+
 export async function raffleReset(): Promise<RaffleActionResult> {
   try {
     await requireAdmin();

@@ -742,3 +742,63 @@
 .rf-prize-icon { width: 7cqw; height: 7cqw; }
 .rf-stage.final .rf-ticket { box-shadow: 0 0 3cqw #c48a0e; }
 .rf-result-list .rf-recent-no { min-width: 32px; font-size: 13px; color: var(--muted); }
+
+/* ---------- Raffle demo: explainer on the projector screen ---------- */
+.dm-wrap { display: grid; gap: 8px; }
+.dm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.dm-controls h3 { margin-right: 6px; }
+.dm-fs.is-full { display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; background: #000; }
+.dm-fs.is-full .dm-stage { width: min(100vw, calc(100vh * 1662 / 936)); border-radius: 0; }
+.dm-stage { position: relative; width: 100%; aspect-ratio: 1662 / 936; overflow: hidden; border-radius: 12px; background: #2a2018; user-select: none; }
+.dm-bg { object-fit: cover; }
+.dm-screen {
+  position: absolute; container-type: inline-size; display: grid; place-items: center; overflow: hidden;
+  color: #2b2118; font-family: "Comic Sans MS", "Comic Neue", var(--font);
+}
+.dm-screen * { font-family: inherit; }
+.dm-beat { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; padding: 3cqw 5cqw; text-align: center; }
+
+.dm-pop { opacity: 0; animation: dm-pop .45s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: var(--d, 0ms); }
+@keyframes dm-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+.dm-head { font-size: 7.4cqw; font-weight: 700; line-height: 1.1; }
+.dm-num { color: #d9620f; font-size: 9cqw; }
+.dm-big { font-size: 9cqw; font-weight: 700; line-height: 1; }
+.dm-title { gap: 2cqw; }
+.dm-title-ticket { width: 22cqw; }
+
+.dm-ticket { position: relative; display: inline-grid; place-items: center; width: 8cqw; }
+.dm-ticket-img { width: 100%; height: auto; display: block; }
+.dm-ticket-pfp { position: absolute; width: 42%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: .3cqw solid #fff; }
+.dm-ticket-lg { width: 22cqw; }
+
+.dm-grid { display: grid; grid-template-columns: repeat(10, 8cqw); gap: 1.4cqw 1.6cqw; }
+
+.dm-row { display: flex; align-items: center; justify-content: center; gap: 3cqw; }
+.dm-arrow { font-size: 8cqw; color: #6e6250; }
+.dm-win { display: inline-flex; align-items: center; gap: 1.2cqw; font-size: 9cqw; font-weight: 700; color: #1d7a37; }
+.dm-eq { display: inline-flex; align-items: center; gap: 1.2cqw; font-size: 9cqw; font-weight: 700; }
+.dm-candy { width: 8cqw; height: 8cqw; }
+.dm-candy-lg { width: 15cqw; height: 15cqw; }
+
+/* The drawn ticket gets crossed out and tossed toward the discard pile. */
+.dm-toss { animation: dm-toss 1.6s ease-in .5s forwards; }
+.dm-toss::after { content: ""; position: absolute; left: -4%; right: -4%; top: 50%; height: 1cqw; background: #c42b1c; border-radius: 1cqw; transform: rotate(-12deg) scaleX(0); transform-origin: left; animation: dm-strike .35s ease-out .3s forwards; }
+@keyframes dm-strike { to { transform: rotate(-12deg) scaleX(1); } }
+@keyframes dm-toss { 0% { transform: none; } 55% { transform: translateX(18cqw) translateY(-6cqw) rotate(20deg) scale(.6); } 100% { transform: translateX(25cqw) translateY(-1.5cqw) rotate(28deg) scale(.5); } }
+.dm-bin { align-self: flex-end; min-width: 22cqw; padding: 10cqw 2cqw 1.4cqw; border: .5cqw solid #6e6250; border-top: 0; border-radius: 0 0 2cqw 2cqw; font-size: 4cqw; color: #6e6250; }
+
+.dm-drum { position: relative; width: 66cqw; height: 22cqw; border: .6cqw solid #2b2118; border-radius: 11cqw; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.2cqw 3cqw; padding: 2cqw 6cqw; }
+.dm-in-drum { width: 9cqw; opacity: 0; animation: dm-pop .45s cubic-bezier(.2, 1.4, .4, 1) forwards; animation-delay: var(--d); }
+.dm-in-drum:nth-child(odd) { rotate: -9deg; }
+.dm-in-drum:nth-child(3n) { rotate: 12deg; }
+.dm-in-drum.mine { width: 11cqw; }
+.dm-note { display: inline-flex; align-items: center; gap: 1.4cqw; font-size: 5cqw; }
+
+.dm-chef { display: inline-flex; align-items: center; gap: 1.2cqw; font-weight: 700; }
+.dm-chef-pfp { width: 6cqw; height: 6cqw; border-radius: 50%; object-fit: cover; }
+.dm-chef.lg { flex-direction: column; gap: .8cqw; font-size: 5cqw; }
+.dm-chef.lg .dm-chef-pfp { width: 16cqw; height: 16cqw; }
+
+.dm-final { display: inline-flex; align-items: center; gap: 2.4cqw; font-size: 22cqw; font-weight: 700; line-height: 1; color: #c48a0e; }
+.dm-final-tag { font-size: 5cqw; font-weight: 700; color: #c42b1c; border-bottom: .5cqw solid #c42b1c; }

@@ -184,6 +184,7 @@ export default function RaffleStage({ players, tickets, prizes, draws, serverDra
       const tag = (document.activeElement as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (!fsRef.current?.isConnected) return;
+      if (document.fullscreenElement && document.fullscreenElement !== fsRef.current) return; // the demo is full screen
       e.preventDefault();
       drawNext();
     };
