@@ -123,6 +123,22 @@ export interface IslandState {
   immunePending: string | null;
 }
 
+export interface RaffleState {
+  season: number;
+  prizes: number[];                    // candy per draw, in order
+  tickets: Record<string, number>;     // player id -> tickets bought
+  draws: RaffleDrawRow[];
+}
+
+export interface RaffleDrawRow {
+  draw_no: number;
+  player_id: string;
+  candy: number;
+  candy_before: number;
+  reached_before: string;
+  created_at: string;
+}
+
 export interface TreatRow {
   id: number;
   player_id: string;

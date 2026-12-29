@@ -7,7 +7,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import type { AboutMe, AdminAction, AdminPlayer, CandyEvent, IslandState, Item, Neighbor, Roll, RollResult, TreatRow } from "@/lib/types";
+import type { AboutMe, AdminAction, AdminPlayer, CandyEvent, IslandState, Item, RaffleState, Neighbor, Roll, RollResult, TreatRow } from "@/lib/types";
 import { RARITY, CHECKLIST_RARITIES } from "@/lib/rarity";
 import { ALMOST_THERE, buildRows, missingNames, progress } from "@/lib/progress";
 import { displayName } from "@/lib/names";
@@ -29,14 +29,16 @@ import PlayerPicker from "./PlayerPicker";
 import TreatTab from "./TreatTab";
 import EventsTab from "./EventsTab";
 import IslandTab from "./IslandTab";
+import RaffleTab from "./RaffleTab";
 import "./admin.css";
 
-type Tab = "open" | "treat" | "events" | "island" | "players" | "activity";
+type Tab = "open" | "treat" | "events" | "island" | "raffle" | "players" | "activity";
 const TABS: { id: Tab; label: string }[] = [
   { id: "open", label: "Open Lootbox" },
   { id: "treat", label: "Trick-or-Treat" },
   { id: "events", label: "Events" },
   { id: "island", label: "Candy Island" },
+  { id: "raffle", label: "Raffle" },
   { id: "players", label: "Players" },
   { id: "activity", label: "Activity" },
 ];
@@ -54,6 +56,7 @@ interface Props {
   treatsUsed: Record<string, number>;
   candyEvents: CandyEvent[];
   island: IslandState;
+  raffle: RaffleState;
   /** Sign-up form answers by player id (admin only). */
   about: { byPlayer: Record<string, AboutMe>; missing: string[] };
 }
@@ -112,6 +115,7 @@ export default function AdminDashboard(props: Props) {
         )}
         {tab === "events" && <EventsTab players={props.players} events={props.candyEvents} setFlash={setFlash} />}
         {tab === "island" && <IslandTab players={props.players} island={props.island} about={props.about} setFlash={setFlash} />}
+        {tab === "raffle" && <RaffleTab players={props.players} raffle={props.raffle} setFlash={setFlash} />}
         {tab === "players" && <PlayersTab {...shared} players={props.players} selected={selected} onSelect={setSelectedId} />}
         {tab === "activity" && <ActivityTab {...shared} players={props.players} actions={props.actions} />}
       </div>

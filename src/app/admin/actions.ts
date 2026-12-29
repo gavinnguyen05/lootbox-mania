@@ -57,6 +57,10 @@ const GAME_ERRORS: Record<string, string> = {
   TOO_MANY_BONUS: "That's the most bonus boxes a player can hold (99).",
   INVALID_COUNT: "Invalid number.",
   PLAYER_EXISTS: "That Discord user is already a player.",
+  RAFFLE_STARTED: "The raffle has started, so tickets are locked. Undo every draw (or start a new raffle) to change them.",
+  RAFFLE_FINISHED: "All the draws are done.",
+  NO_TICKETS: "No tickets left in the pool.",
+  NO_DRAW_TO_UNDO: "No draw to undo.",
 };
 
 /** Turn any failure into a safe message. Unknown errors are logged, never shown. */
@@ -341,6 +345,81 @@ export async function islandReset(): Promise<IslandActionResult> {
     await rpc("island_reset", {});
     refreshPages();
     return { ok: true, notice: "New game started. Everyone is back on the island." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ---------- Raffle ----------
+
+export interface RaffleDraw {
+  draw_id: number;
+  draw_no: number;
+  draws_total: number;
+  player_id: string;
+  candy: number;
+  candy_before: number;
+  reached_before: string;
+  created_at: string;
+  total: number;
+  tickets_left: number;
+  replayed: boolean;
+}
+
+export interface RaffleActionResult extends ActionResult {
+  draw?: RaffleDraw;
+  undone?: { draw_no: number; player_id: string; candy: number; from: number; to: number };
+  leaderboard?: string;
+}
+
+/** Replace the ticket list. Only before the first draw. */
+export async function raffleSetTickets(entries: unknown): Promise<RaffleActionResult> {
+  try {
+    await requireAdmin();
+    if (!Array.isArray(entries) || entries.length > 100) throw new v.InvalidInput("Invalid ticket list.");
+    const list = entries.map((e) => {
+      const o = (e ?? {}) as { player_id?: unknown; tickets?: unknown };
+      return { player_id: v.uuid(o.player_id, "player"), tickets: v.int(o.tickets, 1, 1000, "tickets") };
+    });
+    const r = await rpc<{ players: number }>("raffle_set_tickets", { p_tickets: list });
+    return { ok: true, notice: `Tickets saved for ${r.players} player${r.players === 1 ? "" : "s"}.` };
+  } catch (e) {
+    return fail(e, "Couldn't save the tickets. Try again.");
+  }
+}
+
+/** One draw. The database picks the ticket and pays the candy. */
+export async function raffleDraw(requestId: unknown): Promise<RaffleActionResult> {
+  try {
+    await requireAdmin();
+    const draw = await rpc<RaffleDraw>("raffle_draw", { p_request_id: v.uuid(requestId, "request") });
+    refreshPages();
+    return { ok: true, draw, leaderboard: await freshLeaderboard() };
+  } catch (e) {
+    return fail(e, "Couldn't draw. Try again.");
+  }
+}
+
+export async function raffleUndo(): Promise<RaffleActionResult> {
+  try {
+    await requireAdmin();
+    const undone = await rpc<RaffleActionResult["undone"]>("raffle_undo", {});
+    refreshPages();
+    return { ok: true, undone, notice: `Undid draw ${undone?.draw_no}. The ticket is back in the pool.`, leaderboard: await freshLeaderboard() };
+  } catch (e) {
+    if (e instanceof Error && e.message.includes("LATER_CANDY_CHANGES")) {
+      return { ok: false, error: "That player's candy changed after the draw, so it can't be undone. Fix the total with Edit instead." };
+    }
+    return fail(e);
+  }
+}
+
+export async function raffleReset(): Promise<RaffleActionResult> {
+  try {
+    await requireAdmin();
+    await rpc("raffle_reset", {});
+    refreshPages();
+    return { ok: true, notice: "New raffle started. Enter the tickets." };
   } catch (e) {
     return fail(e);
   }

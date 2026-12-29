@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicClient } from "./supabase/public";
 import { serviceClient } from "./supabase/service";
 import { SLUG } from "./validate";
-import type { AdminAction, AdminPlayer, CandyEvent, IslandRound, IslandState, Item, Neighbor, PlayerWithItems, Roll, TreatRow } from "./types";
+import type { AdminAction, AdminPlayer, CandyEvent, IslandRound, IslandState, Item, Neighbor, PlayerWithItems, RaffleState, Roll, TreatRow } from "./types";
 
 // Explicit columns only. Public queries can't use * anyway: the anon key is
 // only granted these columns.
@@ -82,7 +82,7 @@ export async function getEscapeTimes(): Promise<Record<string, string>> {
 /** Everything the admin dashboard needs, in parallel. Service role, admin only. */
 export async function getAdminData(windowKey: string) {
   const db = serviceClient();
-  const [items, players, rolls, actions, used, neighbors, treats, treatsUsedRows, candyEvents, island] = await Promise.all([
+  const [items, players, rolls, actions, used, neighbors, treats, treatsUsedRows, candyEvents, island, raffle] = await Promise.all([
     db.from("lootbox_items").select(ITEM_COLS).order("sort_order").then(must<Item[]>),
     db.from("players").select(`${PLAYER_COLS}, discord_user_id, active, candy, candy_reached_at, bonus_treats, liatao, treat_only, player_lootbox_items(${PLAYER_ITEM_COLS})`)
       .order("discord_display_name").then(must<AdminPlayer[]>),
@@ -97,10 +97,11 @@ export async function getAdminData(windowKey: string) {
     db.from("treats").select("player_id").eq("claim_window", windowKey).eq("undone", false).eq("used_bonus", false).then(must<{ player_id: string }[]>),
     db.from("candy_events").select("id, name, amount, created_at, undone, players").order("id", { ascending: false }).limit(15).then(must<CandyEvent[]>),
     getIslandState(db),
+    getRaffleState(db),
   ]);
   const treatsUsed: Record<string, number> = {};
   for (const t of treatsUsedRows) treatsUsed[t.player_id] = (treatsUsed[t.player_id] ?? 0) + 1;
-  return { items, players, rolls, actions, used, neighbors, treats, treatsUsed, candyEvents, island };
+  return { items, players, rolls, actions, used, neighbors, treats, treatsUsed, candyEvents, island, raffle };
 }
 
 /** Candy Island: the current game and its rounds so far. Admin only. */
@@ -112,6 +113,23 @@ async function getIslandState(db: SupabaseClient): Promise<IslandState> {
       .eq("season", season).eq("undone", false).order("id"),
   );
   return { season, rounds, immunePending: meta?.immune_id ?? null };
+}
+
+/** Raffle: the current raffle's prizes, tickets and draws so far. Admin only. */
+async function getRaffleState(db: SupabaseClient): Promise<RaffleState> {
+  const meta = must(await db.from("raffle_meta").select("season, prizes").eq("id", 1).maybeSingle()) as { season: number; prizes: number[] } | null;
+  const season = meta?.season ?? 1;
+  const [tickets, draws] = await Promise.all([
+    db.from("raffle_tickets").select("player_id, tickets").eq("season", season).then(must<{ player_id: string; tickets: number }[]>),
+    db.from("raffle_draws").select("id, draw_no, player_id, candy, candy_before, reached_before, created_at")
+      .eq("season", season).eq("undone", false).order("draw_no").then(must<RaffleState["draws"]>),
+  ]);
+  return {
+    season,
+    prizes: meta?.prizes ?? [],
+    tickets: Object.fromEntries(tickets.map((t) => [t.player_id, t.tickets])),
+    draws,
+  };
 }
 
 export function byId<T extends { id: string }>(rows: T[]): Record<string, T> {
